@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+import { Command } from "commander";
+import kleur from "kleur";
+import { configCmd } from "./commands/config.js";
+import { planCmd } from "./commands/plan.js";
+import { todayCmd } from "./commands/today.js";
+import { showCmd } from "./commands/show.js";
+import { pullCmd } from "./commands/pull.js";
+import { testCmd } from "./commands/test.js";
+import { submitCmd } from "./commands/submit.js";
+import { doneCmd } from "./commands/done.js";
+
+const program = new Command();
+
+program
+  .name("lc")
+  .description("LeetCode 复健工具 —— 经 Cloudflare Worker 隐蔽刷题 + NeetCode 150 指导")
+  .version("0.1.0");
+
+program
+  .command("config")
+  .description("查看 / 设置配置（worker、secret、cookie、语言）")
+  .option("--worker <url>", "Cloudflare Worker 地址")
+  .option("--secret <secret>", "代理鉴权密钥（与 worker PROXY_SECRET 一致）")
+  .option("--cookie <cookie>", '登录 Cookie，形如 "LEETCODE_SESSION=...; csrftoken=..."')
+  .option("--lang <lang>", "默认刷题语言（java/cpp/python3/typescript...）")
+  .option("--dir <path>", "本地解题文件目录")
+  .option("--show", "仅查看当前配置")
+  .action(configCmd);
+
+program
+  .command("plan")
+  .description("查看 NeetCode 150 进度总览")
+  .option("--group <name>", "查看某个专题")
+  .option("--all", "展开全部题目")
+  .action(planCmd);
+
+program
+  .command("today")
+  .description("今日任务：到期复习 + 下一批新题")
+  .option("--new <n>", "新题数量（默认 2）")
+  .option("--review <n>", "复习上限（默认 3）")
+  .action(todayCmd);
+
+program
+  .command("show <题号|slug>")
+  .description("拉取并显示题面")
+  .action(wrap(showCmd));
+
+program
+  .command("pull <题号|slug>")
+  .description("拉题并生成本地解题文件（含官方模板）")
+  .option("--lang <lang>", "语言，覆盖默认配置")
+  .option("--force", "覆盖已存在文件")
+  .action(wrap(pullCmd));
+
+program
+  .command("test <题号|slug>")
+  .description("用样例（或自定义输入）在线自测")
+  .option("--lang <lang>", "语言")
+  .option("--input <file>", "自定义输入文件")
+  .action(wrap(testCmd));
+
+program
+  .command("submit <题号|slug>")
+  .description("提交并轮询判题结果，AC 后自动记进度")
+  .option("--lang <lang>", "语言")
+  .action(wrap(submitCmd));
+
+program
+  .command("done <题号|slug>")
+  .description("手动标记进度（不联网）")
+  .option("--review", "标记一次复习通过（推进间隔）")
+  .option("--note <text>", "添加备注")
+  .action(doneCmd);
+
+program.parseAsync(process.argv);
+
+// 统一捕获异步命令错误，打印友好信息
+function wrap<A extends any[]>(fn: (...args: A) => Promise<void>) {
+  return async (...args: A) => {
+    try {
+      await fn(...args);
+    } catch (e) {
+      console.error(kleur.red("✗ " + (e instanceof Error ? e.message : String(e))));
+      process.exit(1);
+    }
+  };
+}

@@ -1,0 +1,14 @@
+name = "lc-rehab-proxy"
+main = "src/index.ts"
+compatibility_date = "2024-09-01"
+
+# 部署后你会得到 https://lc-rehab-proxy.<你的子域>.workers.dev
+# 本机所有流量只会连向这个 *.workers.dev 域名（或你绑定的自定义域），
+# 真正的目标路径在 TLS 内部，本地网络看不到 leetcode.com。
+
+[vars]
+# 反代上游。一般用美区站点 leetcode.com；中国站用 leetcode.cn。
+UPSTREAM = "https://leetcode.com"
+
+# PROXY_SECRET 不要写在这里。用下面命令设置为加密 secret：
+#   wrangler secret put PROXY_SECRET --config worker/wrangler.toml

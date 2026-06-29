@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+*.log
+
+# 本地刷题产物（默认不入库，避免泄露你在刷题）
+solutions/
+.dev.vars
