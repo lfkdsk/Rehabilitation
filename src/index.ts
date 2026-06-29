@@ -1,6 +1,15 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import kleur from "kleur";
+
+// Node 18+ 才有全局 fetch；v16 会报 "fetch is not defined"
+if (typeof fetch === "undefined") {
+  console.error(
+    kleur.red(`需要 Node 18 及以上（当前 ${process.version}）。`) +
+      "\n用 nvm 切换：nvm use 20"
+  );
+  process.exit(1);
+}
 import { configCmd } from "./commands/config.js";
 import { planCmd } from "./commands/plan.js";
 import { todayCmd } from "./commands/today.js";

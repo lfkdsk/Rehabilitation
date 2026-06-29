@@ -58,6 +58,22 @@ npx tsx src/index.ts config \
 
 可选：`npm run build` 后 `npm link`，即可全局用 `lc` 命令代替 `npx tsx src/index.ts`。
 
+### 打成单文件二进制（可选）
+
+需要 **Node ≥ 20**（用 Node SEA 内嵌运行时，产物不依赖系统 node）：
+
+```bash
+nvm use 20        # 本机默认是 v16，没有全局 fetch，联网命令会失败
+npm run binary    # 产物：dist/lc（约 85M，arm64 Mach-O）
+./dist/lc plan
+
+# 装到 PATH，全局直接用 lc
+cp dist/lc /usr/local/bin/lc
+```
+
+> 直接用源码跑也行，但 **联网命令需要 Node ≥ 18**（依赖全局 `fetch`）。
+> 二进制把运行时打包进去了，跑它时不挑系统 node 版本。
+
 ## 3. 日常刷题
 
 ```bash
