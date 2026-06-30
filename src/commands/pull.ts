@@ -11,6 +11,7 @@ import { markSolving } from "../progress.js";
 interface Opts {
   lang?: string;
   force?: boolean;
+  desc?: boolean; // commander: --no-desc 关闭，默认写入题面
 }
 
 export async function pullCmd(key: string, opts: Opts): Promise<void> {
@@ -51,16 +52,31 @@ export async function pullCmd(key: string, opts: Opts): Promise<void> {
     return;
   }
 
-  // 把题面写进文件头注释，方便离线看
-  const header = commentBlock(lang, [
-    `${q.questionFrontendId}. ${q.title}  [${q.difficulty}]`,
-    `https://leetcode.com/problems/${q.titleSlug}/`,
-    "",
-    ...htmlToMarkdown(q.content).split("\n").slice(0, 60),
-  ]);
+  // 把完整题面 + 判题测试数据写进文件头注释，方便离线看
+  let body = "";
+  if (opts.desc !== false) {
+    const lines: string[] = [
+      `${q.questionFrontendId}. ${q.title}  [${q.difficulty}]` +
+        (meta ? `  · ${meta.group}` : ""),
+      `https://leetcode.com/problems/${q.titleSlug}/`,
+      "",
+      ...htmlToMarkdown(q.content).split("\n"),
+    ];
+    // 判题输入（lc test 默认就喂这份）
+    if (q.exampleTestcases?.trim()) {
+      lines.push(
+        "",
+        "─".repeat(48),
+        "测试数据（lc test 用的判题输入 / exampleTestcases）:",
+        "",
+        ...q.exampleTestcases.split("\n")
+      );
+    }
+    body = commentBlock(lang, lines) + "\n\n";
+  }
 
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, header + "\n\n" + snippet.code + "\n");
+  writeFileSync(file, body + snippet.code + "\n");
   markSolving(slug, lang.slug);
 
   console.log(kleur.green("✓ 已生成：") + file);

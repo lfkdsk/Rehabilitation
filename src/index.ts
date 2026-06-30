@@ -73,9 +73,10 @@ program
 
 program
   .command("pull <题号|slug>")
-  .description("拉题并生成本地解题文件（含官方模板）")
+  .description("拉题并生成本地解题文件（含题面、测试数据、官方模板）")
   .option("--lang <lang>", "语言，覆盖默认配置")
   .option("--force", "覆盖已存在文件")
+  .option("--no-desc", "不写入题面/测试数据，只留代码模板")
   .action(wrap(pullCmd));
 
 program
