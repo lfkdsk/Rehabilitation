@@ -14,6 +14,7 @@ import { configCmd } from "./commands/config.js";
 import { loginCmd } from "./commands/login.js";
 import { whoamiCmd } from "./commands/whoami.js";
 import { doctorCmd } from "./commands/doctor.js";
+import { resetCmd } from "./commands/reset.js";
 import { setDebug, isDebug } from "./debug.js";
 import { planCmd } from "./commands/plan.js";
 import { todayCmd } from "./commands/today.js";
@@ -102,6 +103,17 @@ program
   .description("提交并轮询判题结果，AC 后自动记进度")
   .option("--lang <lang>", "语言")
   .action(wrap(submitCmd));
+
+program
+  .command("reset")
+  .description("清理本地记录（进度 / 配置 / cookie / 解题文件）")
+  .option("--progress", "只清进度/复习记录")
+  .option("--cookie", "只退登录（清 cookie，保留 worker/secret）")
+  .option("--config", "清整个配置（worker/secret/cookie/语言）")
+  .option("--solutions", "删本地解题文件")
+  .option("--all", "进度 + 配置 + 解题文件全清")
+  .option("--yes", "跳过确认")
+  .action(wrap(resetCmd));
 
 program
   .command("done <题号|slug>")
