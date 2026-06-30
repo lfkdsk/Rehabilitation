@@ -83,6 +83,16 @@ export class LeetCodeClient {
     return parsed.data as T;
   }
 
+  /** 校验登录态，返回用户名（未登录返回 null） */
+  async userStatus(): Promise<string | null> {
+    const query = `query { userStatus { isSignedIn username } }`;
+    const data = await this.graphql<{ userStatus: { isSignedIn: boolean; username: string } | null }>(
+      query,
+      {}
+    );
+    return data.userStatus?.isSignedIn ? data.userStatus.username : null;
+  }
+
   async getQuestion(slug: string): Promise<QuestionData> {
     const query = `
       query questionData($titleSlug: String!) {

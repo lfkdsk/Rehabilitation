@@ -11,6 +11,7 @@ if (typeof fetch === "undefined") {
   process.exit(1);
 }
 import { configCmd } from "./commands/config.js";
+import { loginCmd } from "./commands/login.js";
 import { planCmd } from "./commands/plan.js";
 import { todayCmd } from "./commands/today.js";
 import { showCmd } from "./commands/show.js";
@@ -36,6 +37,14 @@ program
   .option("--dir <path>", "本地解题文件目录")
   .option("--show", "仅查看当前配置")
   .action(configCmd);
+
+program
+  .command("login")
+  .description("打开登录页并从 Chrome 自动抓取登录 cookie（macOS）")
+  .option("--profile <name>", "Chrome profile 目录名（默认 Default）")
+  .option("--no-open", "不自动打开登录页，直接抓取已登录的 cookie")
+  .option("--cn", "使用 leetcode.cn")
+  .action(wrap(loginCmd));
 
 program
   .command("plan")

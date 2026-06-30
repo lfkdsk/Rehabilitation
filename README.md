@@ -45,16 +45,25 @@ npx tsx src/index.ts config \
   --lang python3
 ```
 
-### 设置登录 Cookie（提交/自测需要）
+### 登录（提交/自测需要）
 
-浏览器登录 LeetCode → 开发者工具 → Application → Cookies，复制 `LEETCODE_SESSION` 和 `csrftoken` 两个值：
+**推荐：自动登录（macOS + Chrome）。** 打开登录页，登录后自动从 Chrome 抓取 cookie 并校验：
 
 ```bash
-npx tsx src/index.ts config \
-  --cookie "LEETCODE_SESSION=<值>; csrftoken=<值>"
+lc login                 # 打开登录页 → 你在 Chrome 登录 → 回车 → 自动抓取
+lc login --no-open       # 已登录过则直接抓取，不开浏览器
+lc login --profile "Profile 1"   # 指定 Chrome 多账户 profile
 ```
 
-> 只看题面不需要 Cookie；自测 / 提交需要。Cookie 会过期，过期后重新设置即可。
+> 首次会弹**钥匙串授权框**（Chrome 用钥匙串里的密钥加密 cookie），点“允许”即可。
+
+**手动方式（任意系统）。** 浏览器登录 → F12 → Application → Cookies，复制两个值：
+
+```bash
+lc config --cookie "LEETCODE_SESSION=<值>; csrftoken=<值>"
+```
+
+> 只看题面不需要登录；自测 / 提交需要。Cookie 会过期，过期后重跑 `lc login` 即可。
 
 可选：`npm run build` 后 `npm link`，即可全局用 `lc` 命令代替 `npx tsx src/index.ts`。
 
@@ -98,6 +107,7 @@ lc done 49 --note "哈希分组"   # 手动标记 / 加备注（不联网）
 | 命令 | 作用 |
 |------|------|
 | `lc config` | 查看 / 设置 worker、secret、cookie、语言 |
+| `lc login [--no-open] [--profile N]` | 打开登录页并从 Chrome 自动抓 cookie（macOS） |
 | `lc plan [--group <专题>] [--all]` | 进度总览 / 专题详情 |
 | `lc today [--new N] [--review N]` | 今日复习 + 新题 |
 | `lc show <题>` | 显示题面 |
