@@ -108,6 +108,7 @@ lc done 49 --note "哈希分组"   # 手动标记 / 加备注（不联网）
 |------|------|
 | `lc config` | 查看 / 设置 worker、secret、cookie、语言 |
 | `lc login [--no-open] [--profile N]` | 打开登录页并从 Chrome 自动抓 cookie（macOS） |
+| `lc whoami` | 查看当前登录态是否有效 |
 | `lc plan [--group <专题>] [--all]` | 进度总览 / 专题详情 |
 | `lc today [--new N] [--review N]` | 今日复习 + 新题 |
 | `lc show <题>` | 显示题面 |

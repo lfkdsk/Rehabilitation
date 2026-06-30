@@ -12,6 +12,7 @@ if (typeof fetch === "undefined") {
 }
 import { configCmd } from "./commands/config.js";
 import { loginCmd } from "./commands/login.js";
+import { whoamiCmd } from "./commands/whoami.js";
 import { planCmd } from "./commands/plan.js";
 import { todayCmd } from "./commands/today.js";
 import { showCmd } from "./commands/show.js";
@@ -45,6 +46,11 @@ program
   .option("--no-open", "不自动打开登录页，直接抓取已登录的 cookie")
   .option("--cn", "使用 leetcode.cn")
   .action(wrap(loginCmd));
+
+program
+  .command("whoami")
+  .description("查看当前登录态是否有效")
+  .action(wrap(whoamiCmd));
 
 program
   .command("plan")

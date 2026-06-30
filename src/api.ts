@@ -93,6 +93,17 @@ export class LeetCodeClient {
     return data.userStatus?.isSignedIn ? data.userStatus.username : null;
   }
 
+  /** 判断响应是否是“登录失效”，是则抛出友好提示 */
+  private checkAuth(status: number, text: string): void {
+    const looksLikeLogin =
+      status === 401 ||
+      status === 403 ||
+      /\/accounts\/login|csrf|authentication credentials|not.*signed/i.test(text);
+    if (looksLikeLogin) {
+      throw new Error("登录已失效（cookie 过期）。重跑：lc login");
+    }
+  }
+
   async getQuestion(slug: string): Promise<QuestionData> {
     const query = `
       query questionData($titleSlug: String!) {
@@ -133,7 +144,10 @@ export class LeetCodeClient {
       }),
     });
     const text = await resp.text();
-    if (!resp.ok) throw new Error(`run 失败 ${resp.status}: ${text.slice(0, 300)}`);
+    if (!resp.ok) {
+      this.checkAuth(resp.status, text);
+      throw new Error(`run 失败 ${resp.status}: ${text.slice(0, 300)}`);
+    }
     const j = JSON.parse(text);
     if (!j.interpret_id) throw new Error(`run 未返回 interpret_id: ${text.slice(0, 200)}`);
     return j.interpret_id as string;
@@ -151,7 +165,10 @@ export class LeetCodeClient {
       }),
     });
     const text = await resp.text();
-    if (!resp.ok) throw new Error(`submit 失败 ${resp.status}: ${text.slice(0, 300)}`);
+    if (!resp.ok) {
+      this.checkAuth(resp.status, text);
+      throw new Error(`submit 失败 ${resp.status}: ${text.slice(0, 300)}`);
+    }
     const j = JSON.parse(text);
     if (j.submission_id == null) throw new Error(`submit 未返回 submission_id: ${text.slice(0, 200)}`);
     return String(j.submission_id);
