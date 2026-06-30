@@ -1,4 +1,5 @@
 import { Config } from "./config.js";
+import { dlog, clip, redact, isDebug } from "./debug.js";
 
 export interface CodeSnippet {
   lang: string;
@@ -54,11 +55,27 @@ export class LeetCodeClient {
     if (init.referer) headers["x-lc-referer"] = init.referer;
     if (init.json !== false && init.body) headers["content-type"] = "application/json";
 
-    const resp = await fetch(base + path, {
-      method: init.method || "GET",
-      headers,
-      body: init.body,
-    });
+    const method = init.method || "GET";
+    const url = base + path;
+    if (isDebug()) {
+      dlog(`→ ${method} ${url}`);
+      dlog(`  auth=Bearer ${redact(this.cfg.proxySecret)} cookie=${redact(this.cfg.cookie)}` +
+        (init.referer ? ` referer=${init.referer}` : ""));
+      if (init.body) dlog(`  body=${clip(init.body, 500)}`);
+    }
+
+    const t0 = Date.now();
+    let resp: Response;
+    try {
+      resp = await fetch(url, { method, headers, body: init.body });
+    } catch (e) {
+      dlog(`✗ fetch 抛错：${e instanceof Error ? e.stack || e.message : String(e)}`);
+      throw new Error(
+        `连不上中转 Worker（${url}）：${e instanceof Error ? e.message : String(e)}` +
+          "。检查 lc config 的 workerUrl 是否正确、网络是否可达。"
+      );
+    }
+    dlog(`← ${resp.status} ${resp.statusText} (${Date.now() - t0}ms) ${method} ${path}`);
     return resp;
   }
 
@@ -69,14 +86,14 @@ export class LeetCodeClient {
     });
     const text = await resp.text();
     if (!resp.ok) {
-      throw new Error(`GraphQL ${resp.status}: ${text.slice(0, 300)}`);
+      throw new Error(`GraphQL ${resp.status}: ${clip(text)}`);
     }
     let parsed: any;
     try {
       parsed = JSON.parse(text);
     } catch {
       throw new Error(
-        `返回不是 JSON（多半是 Worker/Cookie 配置问题或被风控）：${text.slice(0, 200)}`
+        `返回不是 JSON（多半是 Worker/Cookie 配置问题或被风控）：${clip(text, 200)}`
       );
     }
     if (parsed.errors) throw new Error(`GraphQL error: ${JSON.stringify(parsed.errors)}`);
@@ -146,10 +163,10 @@ export class LeetCodeClient {
     const text = await resp.text();
     if (!resp.ok) {
       this.checkAuth(resp.status, text);
-      throw new Error(`run 失败 ${resp.status}: ${text.slice(0, 300)}`);
+      throw new Error(`run 失败 ${resp.status}: ${clip(text)}`);
     }
     const j = JSON.parse(text);
-    if (!j.interpret_id) throw new Error(`run 未返回 interpret_id: ${text.slice(0, 200)}`);
+    if (!j.interpret_id) throw new Error(`run 未返回 interpret_id: ${clip(text, 200)}`);
     return j.interpret_id as string;
   }
 
@@ -167,10 +184,10 @@ export class LeetCodeClient {
     const text = await resp.text();
     if (!resp.ok) {
       this.checkAuth(resp.status, text);
-      throw new Error(`submit 失败 ${resp.status}: ${text.slice(0, 300)}`);
+      throw new Error(`submit 失败 ${resp.status}: ${clip(text)}`);
     }
     const j = JSON.parse(text);
-    if (j.submission_id == null) throw new Error(`submit 未返回 submission_id: ${text.slice(0, 200)}`);
+    if (j.submission_id == null) throw new Error(`submit 未返回 submission_id: ${clip(text, 200)}`);
     return String(j.submission_id);
   }
 
@@ -183,7 +200,10 @@ export class LeetCodeClient {
       const text = await resp.text();
       if (resp.ok) {
         const j = JSON.parse(text) as JudgeResult;
+        dlog(`poll ${checkId}: state=${j.state}`);
         if (j.state === "SUCCESS") return j;
+      } else {
+        dlog(`poll ${checkId}: HTTP ${resp.status} ${clip(text, 120)}`);
       }
       await sleep(delay);
       delay = Math.min(delay + 400, 2500);

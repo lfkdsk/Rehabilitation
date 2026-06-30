@@ -13,6 +13,8 @@ if (typeof fetch === "undefined") {
 import { configCmd } from "./commands/config.js";
 import { loginCmd } from "./commands/login.js";
 import { whoamiCmd } from "./commands/whoami.js";
+import { doctorCmd } from "./commands/doctor.js";
+import { setDebug, isDebug } from "./debug.js";
 import { planCmd } from "./commands/plan.js";
 import { todayCmd } from "./commands/today.js";
 import { showCmd } from "./commands/show.js";
@@ -26,7 +28,11 @@ const program = new Command();
 program
   .name("lc")
   .description("LeetCode 复健工具 —— 经 Cloudflare Worker 隐蔽刷题 + NeetCode 150 指导")
-  .version("0.1.0");
+  .version("0.1.0")
+  .option("-v, --verbose", "详细日志（等价 LC_DEBUG=1）：打印每次请求/响应、完整错误体")
+  .hook("preAction", (thisCmd) => {
+    if (thisCmd.opts().verbose) setDebug(true);
+  });
 
 program
   .command("config")
@@ -51,6 +57,11 @@ program
   .command("whoami")
   .description("查看当前登录态是否有效")
   .action(wrap(whoamiCmd));
+
+program
+  .command("doctor")
+  .description("自检：配置 / 中转可达 / 鉴权 / 登录态，逐项报告")
+  .action(wrap(doctorCmd));
 
 program
   .command("plan")
@@ -108,6 +119,11 @@ function wrap<A extends any[]>(fn: (...args: A) => Promise<void>) {
       await fn(...args);
     } catch (e) {
       console.error(kleur.red("✗ " + (e instanceof Error ? e.message : String(e))));
+      if (isDebug() && e instanceof Error && e.stack) {
+        console.error(kleur.gray(e.stack.split("\n").slice(1).join("\n")));
+      } else {
+        console.error(kleur.gray("  加 -v / --verbose（或 LC_DEBUG=1）看详细日志"));
+      }
       process.exit(1);
     }
   };
