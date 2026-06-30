@@ -10,6 +10,7 @@
     "node": ">=18"
   },
   "scripts": {
+    "setup": "bash scripts/setup.sh",
     "lc": "tsx src/index.ts",
     "build": "tsc -p tsconfig.json",
     "bundle": "npm run build && esbuild dist/index.js --bundle --platform=node --format=cjs --target=node18 --outfile=dist/lc.cjs",

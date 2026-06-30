@@ -17,7 +17,45 @@
 
 ---
 
-## 1. 部署 Worker
+## 快速开始（一键）
+
+每个人都用**自己的** Cloudflare 账号部署自己的中转（免费版即可）——中转和登录态都不共用。准备好账号后：
+
+```bash
+git clone git@github.com:lfkdsk/Rehabilitation.git && cd Rehabilitation
+npm run setup        # 自动：装依赖 → 登录 CF → 部署 Worker → 生成密钥 → 写好配置
+lc login             # 登录 LeetCode（macOS+Chrome 自动抓 cookie；其它平台见下）
+lc today             # 开刷
+```
+
+`npm run setup` 会引导你 `wrangler login`（浏览器授权一次），随后全自动。完成后按提示把 `lc` 装进 PATH：
+
+```bash
+npm run binary && cp dist/lc /usr/local/bin/lc   # 单文件二进制，或：
+npm link                                          # 用 node 跑（需 Node ≥ 18）
+```
+
+> 没有 Cloudflare 账号？去 https://dash.cloudflare.com/sign-up 注册，免费版足够。
+> 想手动一步步来，看下面的「手动部署」。
+
+### 蹭别人已搭好的 Worker（不用自己的 Cloudflare）
+
+如果有人已经部署好 Worker 并愿意分享，你**不需要** `npm run setup`、也不需要 Cloudflare 账号。
+拿到对方给的 **中转 URL** 和 **共享密钥**，跑两条命令即可：
+
+```bash
+git clone git@github.com:lfkdsk/Rehabilitation.git && cd Rehabilitation && npm install
+npx tsx src/index.ts config --worker <对方给的URL> --secret <对方给的密钥> --lang python3
+npx tsx src/index.ts login        # 登录你自己的 LeetCode（cookie 只走你本机→Worker→LeetCode）
+npx tsx src/index.ts today
+```
+
+> Worker 是无状态转发：你提交进**你自己**的 LeetCode 账号，别人看不到你的进度。
+> 但你的登录 cookie 会经过 Worker 主人的基础设施转发——**只蹭你信得过的人的 Worker**。
+
+---
+
+## 手动部署 Worker
 
 需要一个 Cloudflare 账号（免费版即可）。
 
